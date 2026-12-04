@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "pwsh -NoProfile -ExecutionPolicy Bypass -File \"$(git rev-parse --show-toplevel)/lib/Garden.Harness/src/agents/guards/Test-GitHubManagedRepositoryGuard.ps1\"",
+            "commandWindows": "pwsh -NoProfile -ExecutionPolicy Bypass -Command \"& (Join-Path (git rev-parse --show-toplevel) 'lib/Garden.Harness/src/agents/guards/Test-GitHubManagedRepositoryGuard.ps1')\"",
+            "timeout": 10,
+            "statusMessage": "Checking GitHub managed repositories"
+          }
+        ]
+      }
+    ]
+  }
+}

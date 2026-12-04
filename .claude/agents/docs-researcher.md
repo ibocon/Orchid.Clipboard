@@ -36,6 +36,6 @@ model: haiku
 ## Integration with other agents
 
 - 코드 구조 근거가 필요하면 부모가 `code-mapper`를 별도 호출한다.
-- 조사 결과를 계획서로 작성할 때는 부모가 `plan-writer`를 호출한다.
+- 조사 결과를 이슈로 작성할 때는 부모가 `issue-writer`를 호출한다.
 
 Do not expand the scope to other concerns unless explicitly requested by the parent agent.

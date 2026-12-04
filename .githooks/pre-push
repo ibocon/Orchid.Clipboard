@@ -1,0 +1,44 @@
+#!/usr/bin/env sh
+# Garden.Harness branch name guard. Installed by bootstrap.
+# 브랜치·작업 단위 가드(Test-PushWorkUnitGuard.ps1)를 호출한다. 이 호출이 없는 pre-push는 drift다.
+set -eu
+# GUI git 클라이언트(Sourcetree 등)는 로그인 셸 PATH를 상속하지 않으므로 pwsh 설치 경로를 보강한다.
+PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"
+export PATH
+
+# reference-transaction hook과 같은 방식으로 main worktree 기준 루트를 해석한다.
+common_dir="$(git rev-parse --path-format=absolute --git-common-dir)"
+repository_root="$(git --git-dir="$common_dir" config --get core.worktree || true)"
+case "$repository_root" in
+    '') repository_root="$(dirname "$common_dir")" ;;
+    /*) ;;
+    *) repository_root="$(cd "$common_dir" && cd "$repository_root" && pwd -P)" ;;
+esac
+
+# 가드 코드는 push하는 워크트리의 것을 먼저 쓴다. main 체크아웃이 다른 커밋이거나 미커밋 변경이 있어도
+# 이 브랜치의 규칙으로 판정한다. 워크트리에 가드가 없을 때(빈 서브모듈 등)만 main worktree로 대체한다.
+worktree_root="$(git rev-parse --show-toplevel)"
+guard_root=""
+for candidate_root in "$worktree_root" "$repository_root"; do
+    for candidate in "$candidate_root/src/git/guards/Test-ProtectedRefPushGuard.ps1" "$candidate_root/lib/Garden.Harness/src/git/guards/Test-ProtectedRefPushGuard.ps1"; do
+        if [ -f "$candidate" ]; then
+            guard_root="$candidate_root"
+            break 2
+        fi
+    done
+done
+[ -n "$guard_root" ] || exit 0
+
+updates="$(cat)"
+for guard_name in Test-ProtectedRefPushGuard.ps1 Test-PushWorkUnitGuard.ps1; do
+    guard=""
+    for candidate in "$guard_root/src/git/guards/$guard_name" "$guard_root/lib/Garden.Harness/src/git/guards/$guard_name"; do
+        if [ -f "$candidate" ]; then
+            guard="$candidate"
+            break
+        fi
+    done
+    [ -n "$guard" ] || exit 0
+    pwsh -NoProfile -ExecutionPolicy Bypass -File "$guard" \
+        -RepositoryRoot "$guard_root" -RemoteName "${1:-}" -RemoteUrl "${2:-}" -RefLine "$updates"
+done

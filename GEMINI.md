@@ -5,16 +5,16 @@
 ## 핵심 원칙
 
 1. **한국어 응답**: 모든 사용자 응답은 반드시 한국어로 작성합니다. 단, 코드 내 주석이나 기술 용어는 관례에 따라 영어 또는 한국어를 적절히 혼용할 수 있습니다.
-2. **표준 준수**: `lib/Garden.Harness/src/` 하위 of 모든 가이드, 컨벤션, 계획서 템플릿을 최우선으로 따릅니다.
+2. **표준 준수**: `lib/Garden.Harness/src/` 하위의 모든 가이드, 컨벤션, 이슈·PR 템플릿을 최우선으로 따릅니다.
 3. **연구-전략-실행 주기 (승인 게이트 필수)**:
    - **연구**: `grep_search`, `glob`, `read_file`을 사용하여 코드베이스를 충분히 파악합니다.
-   - **전략**: `write-plan` 스킬을 사용하여 공식 계획서를 작성하고 **반드시 사용자의 명시적인 승인 Directive('승인한다', '진행하라' 등)를 명확히 획득한 뒤 실행 단계로 넘어갑니다.** 승인을 받기 전까지는 `replace`, `write_file`, `run_shell_command` 등의 파일 및 시스템 수정 도구를 절대 호출하지 마십시오.
+   - **전략**: `write-issue` 스킬을 사용하여 GitHub 작업 이슈(배경, 인수 조건, 결정이 필요한 사항)를 작성하고 **반드시 사용자의 명시적인 승인 Directive('승인한다', '진행하라' 등)를 명확히 획득한 뒤 실행 단계로 넘어갑니다.** 승인을 받기 전까지는 `replace`, `write_file`, `run_shell_command` 등의 파일 및 시스템 수정 도구를 절대 호출하지 마십시오.
    - **실행**: 계획된 단계를 하나씩 수행하며, 각 단계마다 테스트를 통해 검증합니다.
-4. **자가 검증**: 변경 사항을 적용한 후에는 반드시 관련 정적 가드(`Test-PlanningGuard.ps1`, `Test-MethodChainWrapGuard.ps1` 등)를 실행하여 품질을 보증합니다.
+4. **자가 검증**: 변경 사항을 적용한 후에는 반드시 관련 정적 가드(`Test-MethodChainWrapGuard.ps1` 등)를 실행하여 품질을 보증합니다.
 
 ## 도구 사용 규칙
 
-- **계획 우선**: 복잡한 수정이나 기능 추가 전에는 반드시 `docs/planning/`에 계획서를 먼저 작성합니다.
+- **이슈 우선**: 복잡한 수정이나 기능 추가 전에는 반드시 owner 저장소에 작업 이슈를 먼저 작성합니다. 파일 계획서는 새로 만들지 않습니다.
 - **Surgical Edits**: `replace` 도구를 사용하여 최소한의 변경으로 목적을 달성합니다. 대규모 파일 생성 시에만 `write_file`을 사용합니다.
 - **병렬 실행**: 서로 독립적인 도구 호출(예: 여러 파일 읽기, 검색 등)은 한 턴에 병렬로 실행하여 효율성을 높입니다.
 - **순차 실행**: 이전 도구의 결과에 의존하는 경우 `wait_for_previous: true`를 설정합니다.
@@ -28,8 +28,9 @@
 ## 하네스 진입점
 
 - **라우터**: `lib/Garden.Harness/src/agents/skills/orchestrate-workflows/SKILL.md`
-- **계획 작성**: `lib/Garden.Harness/src/plan/skills/write-plan/SKILL.md`
-- **계획 검증**: `lib/Garden.Harness/src/plan/scripts/Test-PlanningGuard.ps1`
+- **이슈 작성**: `lib/Garden.Harness/src/plan/skills/write-issue/SKILL.md`
+- **이슈 실행**: `lib/Garden.Harness/src/plan/skills/run-issue/SKILL.md`
+- **이슈·PR 규칙**: `lib/Garden.Harness/src/git/docs/architecture/issue-pr-workflow.md`
 
 ## Reference (하네스 지식 탐색)
 

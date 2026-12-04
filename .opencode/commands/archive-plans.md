@@ -1,5 +1,5 @@
 ---
-description: 완료 계획서 history 아카이브 (archive-plans)
+description: 폐기된 계획서 아카이브 안내 — 완료는 PR merge (archive-plans)
 ---
 
-완료 계획서 아카이브 및 planning 정리를 위해 `archive-plans` 스킬을 실행하라. $ARGUMENTS
+`archive-plans` 스킬을 열어 완료가 PR merge로 대체되었음을 안내하라. $ARGUMENTS

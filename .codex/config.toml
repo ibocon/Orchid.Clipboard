@@ -5,14 +5,6 @@ max_threads = 4
 max_depth = 1
 interrupt_message = true
 
-[mcp_servers.docker]
-command = "docker"
-args = [
-    "mcp",
-    "gateway",
-    "run",
-]
-
 [mcp_servers.garden-observability]
 command = "node"
 cwd = ".."
@@ -106,9 +98,6 @@ bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
 
 [mcp_servers.microsoft-learn]
 url = "https://learn.microsoft.com/api/mcp"
-
-[mcp_servers.penpot]
-url = "http://localhost:4401/mcp"
 
 [shell_environment_policy]
 inherit = "core"

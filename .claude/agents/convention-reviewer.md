@@ -39,6 +39,6 @@ skills:
 
 - 위반이 발견되면 부모가 `plan-writer`를 호출해 수정 계획을 세우게 한다.
 - 위반이 없으면 부모가 구현 단계로 진행하게 한다.
-- convention 자체의 개선 제안은 별도 `refac` 계획서로 부모에게 위임한다.
+- convention 자체의 개선 제안은 별도 `refac` 이슈로 부모에게 위임한다.
 
 Do not expand the scope to other concerns unless explicitly requested by the parent agent.

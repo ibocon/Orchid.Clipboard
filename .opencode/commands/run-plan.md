@@ -1,5 +1,5 @@
 ---
-description: 계획서 자동 수행 및 완료 처리 (run-plan)
+description: run-issue로 이름이 바뀐 옛 명령 (run-plan)
 ---
 
-명시한 단일 계획 또는 -Ordinal 또는 -PlanIds 범위를 사전 점검한 뒤 `run-plan` 스킬로 수행·검증·완료 처리하라. $ARGUMENTS
+`run-plan`은 `run-issue`로 이름이 바뀌었다. `run-issue` 스킬로 같은 요청을 처리하라. $ARGUMENTS

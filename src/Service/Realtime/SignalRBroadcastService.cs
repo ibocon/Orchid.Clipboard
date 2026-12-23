@@ -5,7 +5,7 @@ using Orchid.Service.Clipboard.Application.Common;
 namespace Orchid.Service.Clipboard.Infrastructure.Realtime;
 
 /// <summary>
-/// SignalR 허브 컨텍스트를 활용하여 클립보드 페이로드를 브로드캐스트하는 인프라 서비스 구현체입니다.
+/// SignalR 허브 컨텍스트를 활용하여 클립보드 페이로드를 사용자 본인의 연결로 전달하는 인프라 서비스 구현체입니다.
 /// </summary>
 public sealed class SignalRBroadcastService : IRealtimeBroadcastService
 {
@@ -21,10 +21,11 @@ public sealed class SignalRBroadcastService : IRealtimeBroadcastService
     }
 
     /// <inheritdoc />
-    public async Task BroadcastAsync(EncryptedPayload payload, CancellationToken cancellationToken = default)
+    public async Task BroadcastAsync(string userId, EncryptedPayload payload, CancellationToken cancellationToken = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         ArgumentNullException.ThrowIfNull(payload);
 
-        await _hubContext.Clients.All.SendAsync("OnClipboardReceived", payload, cancellationToken).ConfigureAwait(false);
+        await _hubContext.Clients.User(userId).SendAsync("OnClipboardReceived", payload, cancellationToken).ConfigureAwait(false);
     }
 }

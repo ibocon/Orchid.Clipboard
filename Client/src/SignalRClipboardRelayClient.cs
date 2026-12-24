@@ -19,15 +19,20 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     public SignalRClipboardRelayClient(RelayOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.AccessTokenProvider is not null
-            && options.HubUri.Scheme != Uri.UriSchemeHttps
-            && !(options.HubUri.Scheme == Uri.UriSchemeHttp && options.HubUri.IsLoopback))
+        if (options.AccessTokenProvider is not null && !IsTokenAllowed(options.HubUri))
         {
             throw new ArgumentException("액세스 토큰은 https 연결로만 보낼 수 있습니다.", nameof(options));
         }
 
         _connection = new HubConnectionBuilder()
-            .WithUrl(options.HubUri, http => http.AccessTokenProvider = options.AccessTokenProvider)
+            .WithUrl(options.HubUri, http =>
+            {
+                http.AccessTokenProvider = options.AccessTokenProvider;
+                if (options.AccessTokenProvider is not null)
+                {
+                    http.HttpMessageHandlerFactory = inner => new TokenAddressHandler(inner);
+                }
+            })
             .WithAutomaticReconnect()
             .Build();
         _connection.On<EncryptedPayload>("OnClipboardReceived", OnReceivedAsync);
@@ -67,6 +72,11 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
         return _connection.DisposeAsync();
     }
 
+    private static bool IsTokenAllowed(Uri uri)
+    {
+        return uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback);
+    }
+
     private Task OnReceivedAsync(EncryptedPayload payload)
     {
         Func<EncryptedPayload, Task>? handler = PayloadReceived;
@@ -77,5 +87,25 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     {
         Func<Exception?, Task>? handler = Closed;
         return _disposed || handler is null ? Task.CompletedTask : handler(error);
+    }
+
+    /// <summary>
+    /// 서버가 지시한 새 주소를 포함해, 토큰을 보낼 수 없는 주소로 가는 SignalR 요청을 막습니다.
+    /// </summary>
+    /// <remarks>
+    /// WebSocket 연결은 이 처리기를 거치지 않지만, 같은 주소로 하는 HTTP 협상이 먼저 성공해야 시작합니다.
+    /// 협상을 건너뛰도록 설정하면 이 전제가 깨집니다.
+    /// </remarks>
+    /// <param name="inner">실제로 요청을 보내는 처리기</param>
+    private sealed class TokenAddressHandler(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            return request.RequestUri is { } uri && IsTokenAllowed(uri)
+                ? base.SendAsync(request, cancellationToken)
+                : throw new InvalidOperationException("액세스 토큰은 https 연결로만 보낼 수 있습니다.");
+        }
     }
 }

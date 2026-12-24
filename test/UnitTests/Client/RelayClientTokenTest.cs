@@ -67,8 +67,7 @@ public sealed class RelayClientTokenTest : IAsyncLifetime
     public async Task ConnectWhenTokenProviderGivenShouldSendBearerToken()
     {
         // Given
-        _sut = new SignalRClipboardRelayClient(
-            new RelayOptions(GetHubUri(), () => Task.FromResult<string?>("test-token")));
+        _sut = CreateClient(new RelayOptions(GetHubUri(), () => Task.FromResult<string?>("test-token")));
 
         // When
         await _sut.ConnectAsync(PairingId).WaitAsync(Timeout);
@@ -82,7 +81,7 @@ public sealed class RelayClientTokenTest : IAsyncLifetime
     {
         // Given
         int issued = 0;
-        _sut = new SignalRClipboardRelayClient(
+        _sut = CreateClient(
             new RelayOptions(GetHubUri(), () => Task.FromResult<string?>($"token-{Interlocked.Increment(ref issued)}")));
         await _sut.ConnectAsync(PairingId).WaitAsync(Timeout);
         HubCallerContext firstConnection = await WaitForJoinAsync();
@@ -90,7 +89,8 @@ public sealed class RelayClientTokenTest : IAsyncLifetime
         _authorizationHeaders.Clear();
 
         // When
-        firstConnection.Abort();
+        // HubCallerContext.Abort()는 재연결 금지를 알리며 닫으므로, 전송 연결을 끊어 연결 유실을 재현한다.
+        firstConnection.GetHttpContext()!.Abort();
         await WaitForJoinAsync();
 
         // Then
@@ -103,13 +103,18 @@ public sealed class RelayClientTokenTest : IAsyncLifetime
     public async Task ConnectWhenTokenProviderOmittedShouldSendNoAuthorizationHeader()
     {
         // Given
-        _sut = new SignalRClipboardRelayClient(new RelayOptions(GetHubUri()));
+        _sut = CreateClient(new RelayOptions(GetHubUri()));
 
         // When
         await _sut.ConnectAsync(PairingId).WaitAsync(Timeout);
 
         // Then
         _authorizationHeaders.Should().NotBeEmpty().And.OnlyContain(header => header.Length == 0);
+    }
+
+    private static SignalRClipboardRelayClient CreateClient(RelayOptions options)
+    {
+        return new SignalRClipboardRelayClient(options);
     }
 
     private Uri GetHubUri()

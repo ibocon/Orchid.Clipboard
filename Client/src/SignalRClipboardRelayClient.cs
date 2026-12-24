@@ -9,6 +9,7 @@ namespace Orchid.Core.Sync.Relay;
 public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
 {
     private readonly HubConnection _connection;
+    private bool _disposed;
 
     /// <summary>
     /// <see cref="SignalRClipboardRelayClient"/> 클래스의 새 인스턴스를 초기화합니다.
@@ -30,10 +31,14 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
             .WithAutomaticReconnect()
             .Build();
         _connection.On<EncryptedPayload>("OnClipboardReceived", OnReceivedAsync);
+        _connection.Closed += OnClosedAsync;
     }
 
     /// <inheritdoc />
     public event Func<EncryptedPayload, Task>? PayloadReceived;
+
+    /// <inheritdoc />
+    public event Func<Exception?, Task>? Closed;
 
     /// <inheritdoc />
     public async Task ConnectAsync(string pairingId, CancellationToken cancellationToken = default)
@@ -58,6 +63,7 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     /// <inheritdoc />
     public ValueTask DisposeAsync()
     {
+        _disposed = true;
         return _connection.DisposeAsync();
     }
 
@@ -65,5 +71,11 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     {
         Func<EncryptedPayload, Task>? handler = PayloadReceived;
         return handler is null ? Task.CompletedTask : handler(payload);
+    }
+
+    private Task OnClosedAsync(Exception? error)
+    {
+        Func<Exception?, Task>? handler = Closed;
+        return _disposed || handler is null ? Task.CompletedTask : handler(error);
     }
 }

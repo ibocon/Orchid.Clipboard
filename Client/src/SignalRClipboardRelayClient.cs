@@ -18,7 +18,7 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     {
         ArgumentNullException.ThrowIfNull(options);
         _connection = new HubConnectionBuilder()
-            .WithUrl(options.HubUri)
+            .WithUrl(options.HubUri, http => http.AccessTokenProvider = options.AccessTokenProvider)
             .WithAutomaticReconnect()
             .Build();
         _connection.On<EncryptedPayload>("OnClipboardReceived", OnReceivedAsync);

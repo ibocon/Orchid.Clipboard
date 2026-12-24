@@ -4,7 +4,7 @@
     <RootNamespace>Orchid.Clipboard.Client</RootNamespace>
     <AssemblyName>Orchid.Clipboard.Client</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionPrefix>0.2.0</VersionPrefix>
   </PropertyGroup>
 
   <ItemGroup>

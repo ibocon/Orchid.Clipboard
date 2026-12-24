@@ -4,4 +4,8 @@ namespace Orchid.Core.Sync.Relay;
 /// 클립보드 릴레이 허브 접속 옵션입니다.
 /// </summary>
 /// <param name="HubUri"><c>/hubs/clipboard</c>까지 포함한 절대 URI</param>
-public sealed record RelayOptions(Uri HubUri);
+/// <param name="AccessTokenProvider">
+/// 액세스 토큰 공급자. 연결할 때마다(자동 재연결 포함) 호출되므로 그 시점에 유효한 토큰을 반환해야 합니다.
+/// 생략하면 토큰 없이 연결합니다.
+/// </param>
+public sealed record RelayOptions(Uri HubUri, Func<Task<string?>>? AccessTokenProvider = null);

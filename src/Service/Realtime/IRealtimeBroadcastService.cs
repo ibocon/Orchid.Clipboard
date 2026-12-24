@@ -8,10 +8,11 @@ namespace Orchid.Service.Clipboard.Application.Common;
 public interface IRealtimeBroadcastService
 {
     /// <summary>
-    /// 암호화된 클립보드 페이로드를 연결된 클라이언트들로 실시간 브로드캐스트합니다.
+    /// 암호화된 클립보드 페이로드를 지정한 사용자의 연결로만 실시간 전달합니다.
     /// </summary>
+    /// <param name="userId">전달 대상 사용자 식별자</param>
     /// <param name="payload">암호화된 페이로드</param>
     /// <param name="cancellationToken">취소 토큰</param>
     /// <returns>비동기 작업 태스크</returns>
-    Task BroadcastAsync(EncryptedPayload payload, CancellationToken cancellationToken = default);
+    Task BroadcastAsync(string userId, EncryptedPayload payload, CancellationToken cancellationToken = default);
 }

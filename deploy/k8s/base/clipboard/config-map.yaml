@@ -14,5 +14,9 @@ data:
           "Microsoft.AspNetCore": "Warning"
         }
       },
-      "AllowedHosts": "*"
+      "AllowedHosts": "*",
+      "Authentication": {
+        "Authority": "",
+        "Audience": "orchid-clipboard"
+      }
     }

@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Orchid.Contract.Request;
 using Orchid.Service.Clipboard.Application.Command;
@@ -9,6 +11,7 @@ namespace Orchid.Service.Clipboard.Api.Controller;
 /// E2EE 암호화 클립보드 블롭 업로드 및 동기화를 담당하는 REST API 컨트롤러입니다.
 /// </summary>
 [ApiController]
+[Authorize]
 [Route("api")]
 public sealed class ClipboardController : ControllerBase
 {
@@ -28,13 +31,19 @@ public sealed class ClipboardController : ControllerBase
     /// </summary>
     /// <param name="request">클립보드 푸시 요청 DTO</param>
     /// <param name="cancellationToken">취소 토큰</param>
-    /// <returns>처리 성공 여부</returns>
+    /// <returns>처리 성공 여부. 토큰에 사용자 식별자가 없으면 401</returns>
     [HttpPost("clipboard/push")]
     public async Task<IActionResult> Push([FromBody] PushClipboardRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        PushClipboardCommand command = new(request.DeviceId, request.Payload);
+        string? userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        PushClipboardCommand command = new(userId, request.DeviceId, request.Payload);
         bool success = await _sender.Send(command, cancellationToken).ConfigureAwait(false);
 
         return success ? Ok(new { success = true }) : BadRequest();

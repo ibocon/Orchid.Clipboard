@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using FluentAssertions;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using Orchid.Contract.Model;
@@ -24,7 +26,7 @@ public sealed class ClipboardControllerTest
         senderMock.Setup(s => s.Send(It.IsAny<PushClipboardCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
-        ClipboardController controller = new(senderMock.Object);
+        ClipboardController controller = CreateController(senderMock.Object, "user-1");
         EncryptedPayload payload = new(Guid.NewGuid(), [1], [2], [3], "AES", DateTimeOffset.UtcNow);
         PushClipboardRequest request = new(Guid.NewGuid(), DevicePlatform.Windows, ContentType.Text, payload);
 
@@ -33,6 +35,9 @@ public sealed class ClipboardControllerTest
 
         // Then
         response.Should().BeOfType<OkObjectResult>();
+        senderMock.Verify(
+            s => s.Send(new PushClipboardCommand("user-1", request.DeviceId, payload), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]
@@ -43,7 +48,7 @@ public sealed class ClipboardControllerTest
         senderMock.Setup(s => s.Send(It.IsAny<PushClipboardCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
-        ClipboardController controller = new(senderMock.Object);
+        ClipboardController controller = CreateController(senderMock.Object, "user-1");
         EncryptedPayload payload = new(Guid.NewGuid(), [1], [2], [3], "AES", DateTimeOffset.UtcNow);
         PushClipboardRequest request = new(Guid.NewGuid(), DevicePlatform.Windows, ContentType.Text, payload);
 
@@ -52,5 +57,34 @@ public sealed class ClipboardControllerTest
 
         // Then
         response.Should().BeOfType<BadRequestResult>();
+    }
+
+    [Fact]
+    public async Task PushWhenUserIdMissingShouldReturnUnauthorizedWithoutSending()
+    {
+        // Given
+        Mock<ISender> senderMock = new();
+        ClipboardController controller = CreateController(senderMock.Object, userId: null);
+        EncryptedPayload payload = new(Guid.NewGuid(), [1], [2], [3], "AES", DateTimeOffset.UtcNow);
+        PushClipboardRequest request = new(Guid.NewGuid(), DevicePlatform.Windows, ContentType.Text, payload);
+
+        // When
+        IActionResult response = await controller.Push(request, CancellationToken.None);
+
+        // Then
+        response.Should().BeOfType<UnauthorizedResult>();
+        senderMock.VerifyNoOtherCalls();
+    }
+
+    private static ClipboardController CreateController(ISender sender, string? userId)
+    {
+        Claim[] claims = userId is null ? [] : [new Claim(ClaimTypes.NameIdentifier, userId)];
+        return new ClipboardController(sender)
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "test")) }
+            }
+        };
     }
 }

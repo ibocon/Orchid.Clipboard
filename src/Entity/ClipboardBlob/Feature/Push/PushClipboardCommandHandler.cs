@@ -5,7 +5,7 @@ using Orchid.Service.Clipboard.Application.Common;
 namespace Orchid.Service.Clipboard.Application.Handler;
 
 /// <summary>
-/// <see cref="PushClipboardCommand"/> 커맨드를 처리하여 연결된 클라이언트들로 SignalR 브로드캐스트를 수행하는 핸들러입니다.
+/// <see cref="PushClipboardCommand"/> 커맨드를 처리하여 요청한 사용자의 연결로 SignalR 전달을 수행하는 핸들러입니다.
 /// </summary>
 public sealed class PushClipboardCommandHandler : IRequestHandler<PushClipboardCommand, bool>
 {
@@ -25,8 +25,8 @@ public sealed class PushClipboardCommandHandler : IRequestHandler<PushClipboardC
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        // 다른 디바이스들로 실시간 E2EE 암호화 페이로드 브로드캐스트
-        await _broadcastService.BroadcastAsync(request.Payload, cancellationToken).ConfigureAwait(false);
+        // 요청한 사용자의 디바이스로만 E2EE 암호화 페이로드 전달
+        await _broadcastService.BroadcastAsync(request.UserId, request.Payload, cancellationToken).ConfigureAwait(false);
         return true;
     }
 }

@@ -11,5 +11,8 @@
   <ItemGroup>
     <PackageReference Include="Orchid.Contract" />
     <PackageReference Include="MediatR" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <!-- JwtBearer가 간접 참조하는 10.0.2의 취약점(GHSA-jhxf-6qff-p2jg)을 피하려고 수정 버전으로 고정한다. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
   </ItemGroup>
 </Project>

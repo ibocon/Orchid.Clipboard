@@ -14,9 +14,17 @@ public sealed class SignalRClipboardRelayClient : IClipboardRelayClient
     /// <see cref="SignalRClipboardRelayClient"/> 클래스의 새 인스턴스를 초기화합니다.
     /// </summary>
     /// <param name="options">허브 접속 옵션</param>
+    /// <exception cref="ArgumentException">토큰 공급자가 있는데 주소가 <c>https</c>도 loopback <c>http</c>도 아닌 경우</exception>
     public SignalRClipboardRelayClient(RelayOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+        if (options.AccessTokenProvider is not null
+            && options.HubUri.Scheme != Uri.UriSchemeHttps
+            && !(options.HubUri.Scheme == Uri.UriSchemeHttp && options.HubUri.IsLoopback))
+        {
+            throw new ArgumentException("액세스 토큰은 https 연결로만 보낼 수 있습니다.", nameof(options));
+        }
+
         _connection = new HubConnectionBuilder()
             .WithUrl(options.HubUri, http => http.AccessTokenProvider = options.AccessTokenProvider)
             .WithAutomaticReconnect()
